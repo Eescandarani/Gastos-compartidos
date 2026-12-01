@@ -1,4 +1,4 @@
-// Resumen anual: gastos por mes de cada uno, total en cuotas y cuotas vigentes.
+// Resumen anual: total gastado por mes, total en cuotas y cuotas vigentes.
 
 const $ = id => document.getElementById(id);
 
@@ -9,8 +9,7 @@ const estado = {
   sel: { g1: null, g2: null }, // columna elegida en cada gráfico
 };
 
-const COLOR_A = '#c084fc';
-const COLOR_B = 'oklch(0.78 0.12 200)';
+const COLOR_TOTAL = '#c084fc';
 const COLOR_CUOTAS = '#818cf8';
 const ALTO = 180, ANCHO = 1200;   // viewBox de las líneas
 
@@ -75,18 +74,15 @@ function pintar() {
   const ps = periodos();
   const idx = {};
   ps.forEach((p, i) => { idx[p.k] = i; });
-  const sA = ps.map(() => 0), sB = ps.map(() => 0), sC = ps.map(() => 0);
+  const sT = ps.map(() => 0), sC = ps.map(() => 0);
   (estado.gastos || []).forEach(g => {
     const i = idx[g.anio * 12 + g.mes - 1];
     if (i === undefined) return;
-    if (igual(g.quien, PERSONA_A)) sA[i] += g.monto; else if (igual(g.quien, PERSONA_B)) sB[i] += g.monto;
+    sT[i] += g.monto;
     if (g.tot > 1) sC[i] += g.monto;
   });
 
-  grafico('g1', ps, [
-    { label: PERSONA_A, color: COLOR_A, data: sA },
-    { label: PERSONA_B, color: COLOR_B, data: sB },
-  ]);
+  grafico('g1', ps, [{ label: 'Total', color: COLOR_TOTAL, data: sT }]);
   grafico('g2', ps, [{ label: 'Cuotas', color: COLOR_CUOTAS, data: sC }],
     { texto: 'Ver cuotas', hay: i => sC[i] > 0, abrir: i => abrirCuotasMes(ps[i]) });
   pintarVigentes();
