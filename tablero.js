@@ -14,7 +14,6 @@ const estado = {
 };
 
 const HUES = [300, 260, 200, 160, 120, 70, 30, 350];
-const SIN_SALDO = 'servicios';   // los Servicios no entran en los saldos
 
 function init() {
   document.querySelectorAll('.nombre-a').forEach(el => { el.textContent = PERSONA_A; });
@@ -99,6 +98,10 @@ function deLaLista() {
   return estado.medio ? lista.filter(g => igual(g.medio, estado.medio)) : lista;
 }
 
+// Total y Pagó: sin Servicios, salvo que se haya elegido esa categoría en la torta
+const soloServicios = () => igual(estado.cat, SERVICIOS);
+const paraTotales = () => soloServicios() ? filtrados() : sinServicios(filtrados());
+
 function deQuien(lista, p) {
   const nombre = p === 'A' ? PERSONA_A : PERSONA_B;
   return lista.filter(g => igual(g.quien, nombre));
@@ -122,7 +125,7 @@ function categorias(todos) {
 // Pagó − le corresponde, sobre todo el mes (sin el filtro de categoría).
 function saldos(todos) {
   let pA = 0, pB = 0, cA = 0, cB = 0;
-  todos.filter(g => !igual(g.categoria, SIN_SALDO)).forEach(g => {
+  sinServicios(todos).forEach(g => {
     if (igual(g.quien, PERSONA_A)) pA += g.monto; else if (igual(g.quien, PERSONA_B)) pB += g.monto;
     if (igual(g.corresponde, PERSONA_A)) cA += g.monto;
     else if (igual(g.corresponde, PERSONA_B)) cB += g.monto;
@@ -147,8 +150,9 @@ const cantidad = n => n === 1 ? '1 gasto' : `${n} gastos`;
 function pintar() {
   if (!estado.gastos) { pintarEsqueleto(); return; }
   const todos = delMes();
-  const lista = filtrados();
+  const lista = paraTotales();
 
+  $('t-total-rotulo').textContent = soloServicios() ? 'Total gastado en el mes' : 'Total gastado en el mes sin Servicios';
   $('t-total').textContent = plata(sumar(lista));
   $('t-pago-a').textContent = plata(sumar(deQuien(lista, 'A')));
   $('t-pago-b').textContent = plata(sumar(deQuien(lista, 'B')));
@@ -192,7 +196,11 @@ function pintarTorta(todos) {
         <span class="pct">${c.pct}</span>
         <span class="valor">${plata(c.monto)}</span>
       </button>`;
-  }).join('');
+  }).join('') + (cats.length ? `
+    <div class="total-con-servicios">
+      <span>Total con Servicios</span>
+      <span class="valor">${plata(sumar(todos))}</span>
+    </div>` : '');
   $('t-categorias').querySelectorAll('.categoria').forEach(btn =>
     btn.addEventListener('click', () => {
       estado.cat = estado.cat === btn.dataset.cat ? null : btn.dataset.cat;
@@ -262,10 +270,11 @@ const buscar = key => estado.gastos.find(g => g.key === key);
 function abrirPersona(p) {
   if (!estado.gastos) return;
   estado.menuKey = null; pintarLista();
-  const lista = deQuien(filtrados(), p);
+  const lista = deQuien(paraTotales(), p);
   const nombre = p === 'A' ? PERSONA_A : PERSONA_B;
+  const nota = soloServicios() ? '' : ' · Sin Servicios';
   abrirHoja(
-    encabezado(`Gastos de ${nombre}`, `${etiquetaMes()} · ${plata(sumar(lista))}`) +
+    encabezado(`Gastos de ${nombre}`, `${etiquetaMes()}${nota} · ${plata(sumar(lista))}`) +
     `<div class="hoja-cuerpo">${lista.length
       ? lista.map(g => filaGasto(g, false)).join('')
       : '<div class="lista-vacia">Sin gastos este mes.</div>'}</div>`);

@@ -677,7 +677,9 @@ select option { background: #1a1a22; color: var(--text); }
   animation: fadeUp 0.3s ease both; animation-delay: 0.08s;
 }
 
+.saldos-btn .titulo-bloque { display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; }
 .saldos-btn .titulo { font-size: 15px; font-weight: 500; }
+.saldos-btn .nota { font-size: 12px; color: var(--text-muted); }
 .saldos-btn .detalle { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .saldos-btn .resumen {
   font-size: 13px; color: #d8c4f5;
@@ -719,6 +721,13 @@ select option { background: #1a1a22; color: var(--text); }
 .categoria .nombre { flex: 1; color: var(--text); min-width: 0; }
 .categoria .pct { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .categoria .valor { color: var(--text); font-variant-numeric: tabular-nums; min-width: 72px; text-align: right; }
+
+.total-con-servicios {
+  display: flex; justify-content: space-between; gap: 8px;
+  margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--text-muted);
+}
+.total-con-servicios .valor { font-variant-numeric: tabular-nums; }
 
 .filtro-cat { display: flex; align-items: center; margin: 8px 4px; min-height: 18px; }
 

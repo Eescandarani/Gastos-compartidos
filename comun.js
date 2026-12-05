@@ -58,6 +58,10 @@ function armarGasto(f) {
 
 const igual = (a, b) => String(a || '').toLowerCase().trim() === String(b || '').toLowerCase().trim();
 
+// Los Servicios no entran en los totales ni en los saldos
+const SERVICIOS = 'Servicios';
+const sinServicios = lista => lista.filter(g => !igual(g.categoria, SERVICIOS));
+
 function plata(v) {
   const c = Math.round(Math.abs(v) * 100), ent = Math.floor(c / 100), dec = c % 100;
   return (v < 0 ? '-$' : '$') + String(ent).replace(/\B(?=(\d{3})+(?!\d))/g, '.') +

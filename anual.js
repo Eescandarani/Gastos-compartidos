@@ -1,4 +1,4 @@
-// Resumen anual: total gastado por mes, total en cuotas y cuotas vigentes.
+// Resumen anual: total gastado por mes (sin Servicios), total en cuotas y cuotas vigentes.
 
 const $ = id => document.getElementById(id);
 
@@ -78,7 +78,7 @@ function pintar() {
   (estado.gastos || []).forEach(g => {
     const i = idx[g.anio * 12 + g.mes - 1];
     if (i === undefined) return;
-    sT[i] += g.monto;
+    if (!igual(g.categoria, SERVICIOS)) sT[i] += g.monto;   // Gastos por mes va sin Servicios
     if (g.tot > 1) sC[i] += g.monto;
   });
 
